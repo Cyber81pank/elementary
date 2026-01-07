@@ -1,0 +1,52 @@
+#!/bin/bash
+
+# --- Zorin OS 18 Custom Theme Script: Elementary Slate Dark ---
+# Includes: GTK4/Libadwaita fixes, Zorin branding retention, and UI consistency.
+
+echo "Starting installation of Elementary Slate Dark Theme for Zorin OS..."
+
+# 1. Ensure system is ready and add elementary OS Stable PPA (Ubuntu 24.04 base)
+sudo apt update && sudo apt install -y software-properties-common
+sudo add-apt-repository ppa:elementary-os/stable -y
+sudo apt update
+
+# 2. Install the stylesheet (theme) and icons (using 2026 package names)
+sudo apt install -y elementary-icon-theme io.elementary.stylesheet
+
+# 3. Create local theme and icon directories
+mkdir -p ~/.themes ~/.icons ~/.config/gtk-4.0
+
+# 4. Link the "Slate" Dark theme to the standard 'elementary' name
+ln -sf /usr/share/themes/io.elementary.stylesheet.slate ~/.themes/elementary
+ln -sf /usr/share/icons/elementary ~/.icons/elementary
+
+# 5. Force Dark Mode for GTK4/Libadwaita apps (Settings, Files, etc.)
+# Linking dark CSS specifically to prevent UI flipping to light mode
+ln -sf /usr/share/themes/io.elementary.stylesheet.slate/gtk-4.0/gtk-dark.css ~/.config/gtk-4.0/gtk.css
+ln -sf /usr/share/themes/io.elementary.stylesheet.slate/gtk-4.0/gtk-dark.css ~/.config/gtk-4.0/gtk-dark.css
+
+# 6. Apply Zorin-Specific Modifications
+echo "Applying Zorin-specific optimizations..."
+
+# A. Force Zorin-style corner rounding (12px) for GTK4 apps
+# This ensures consistency with the Zorin OS 18 panel and shell
+echo "window, .window-frame, .window-content { border-radius: 12px; }" >> ~/.config/gtk-4.0/gtk.css
+
+# B. Restore Zorin Menu Icon
+# Keeps the Zorin branding while using the cleaner Elementary icon set
+sudo ln -sf /usr/share/icons/Zorin/scalable/places/start-here.svg /usr/share/icons/elementary/places/64/distributor-logo.svg
+
+# C. Set Window Layout to Zorin/Windows style (Right-side controls)
+# elementary OS defaults to split controls; this restores the Zorin experience
+gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:minimize,maximize,close'
+
+# 7. Create hidden compatibility files for Libadwaita
+sudo touch /usr/share/themes/io.elementary.stylesheet.slate/gtk-4.0/.libadwaita
+touch ~/.config/gtk-4.0/.libadwaita
+
+# 8. Final Settings Application via GSettings
+gsettings set org.gnome.desktop.interface gtk-theme "elementary"
+gsettings set org.gnome.desktop.interface icon-theme "elementary"
+gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark'
+
+echo "Installation complete! Please restart your apps or log out to see full changes."
